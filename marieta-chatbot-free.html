@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat with Marieta · The Glam & Glow Sister</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B2A4A;
+  --deep: #0d1a30;
+  --gold: #C9A84C;
+  --rose: #C97B96;
+  --sage: #6B8C73;
+  --cream: #F5F0E8;
+  --mid: rgba(245,240,232,0.72);
+  --dim: rgba(245,240,232,0.38);
+  --gold-glow: rgba(201,168,76,0.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--deep);
+  font-family: 'Montserrat', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  height: min(680px, 92vh);
+  background: linear-gradient(165deg, #1a2944 0%, #0e1c31 100%);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 40px 90px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,168,76,0.1);
+}
+
+/* HEADER */
+.hdr {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid rgba(201,168,76,0.14);
+  background: rgba(201,168,76,0.05);
+  flex-shrink: 0;
+}
+.hdr-av {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 0 0 2px rgba(201,168,76,0.25);
+}
+.hdr-av::after {
+  content: '';
+  position: absolute; bottom: 1px; right: 1px;
+  width: 11px; height: 11px;
+  background: var(--sage);
+  border-radius: 50%;
+  border: 2px solid #0e1c31;
+}
+.hdr-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--cream); line-height: 1.1;
+}
+.hdr-tag {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--gold); margin-top: 3px;
+}
+
+/* FEED */
+.feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+.feed::-webkit-scrollbar { width: 3px; }
+.feed::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.18); border-radius: 2px; }
+
+/* BOT bubble */
+.row { display: flex; gap: 9px; align-items: flex-end; }
+.row.usr { flex-direction: row-reverse; align-self: flex-end; max-width: 85%; }
+.row.bot { align-self: flex-start; max-width: 88%; }
+
+.av-sm {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--rose));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+}
+
+.bbl {
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  line-height: 1.72;
+}
+.bbl.bot {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-bottom-left-radius: 4px;
+  color: var(--mid);
+}
+.bbl.usr {
+  background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,123,150,0.12));
+  border: 1px solid rgba(201,168,76,0.25);
+  border-bottom-right-radius: 4px;
+  color: var(--cream);
+}
+.bbl strong { color: var(--cream); }
+.bbl a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(201,168,76,0.4); }
+
+/* CHOICES */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 6px;
+  padding-left: 35px;
+}
+.ch {
+  font-size: 12px; font-weight: 600;
+  padding: 9px 15px;
+  border-radius: 22px;
+  border: 1px solid rgba(201,168,76,0.35);
+  background: rgba(201,168,76,0.06);
+  color: var(--gold);
+  cursor: pointer;
+  transition: all 0.16s;
+  text-align: left;
+  letter-spacing: 0.2px;
+}
+.ch:hover {
+  background: rgba(201,168,76,0.15);
+  border-color: var(--gold);
+  color: var(--cream);
+  transform: translateX(3px);
+}
+.ch.disabled { opacity: 0.35; pointer-events: none; cursor: default; transform: none; }
+
+/* RESTART */
+.restart-bar {
+  padding: 10px 16px 14px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.restart-btn {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--dim);
+  background: none; border: 1px solid rgba(255,255,255,0.08);
+  padding: 7px 18px; border-radius: 20px;
+  cursor: pointer; transition: all 0.18s;
+}
+.restart-btn:hover { color: var(--mid); border-color: rgba(255,255,255,0.2); }
+
+/* TYPING */
+.typing-wrap { display: flex; gap: 9px; align-items: flex-end; }
+.dots { display: flex; gap: 4px; align-items: center;
+  padding: 11px 15px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px; border-bottom-left-radius: 4px;
+}
+.d { width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+  animation: blink 1.2s ease-in-out infinite; }
+.d:nth-child(2) { animation-delay: 0.2s; }
+.d:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%,60%,100% { opacity: 0.2; transform: scale(0.85); }
+  30% { opacity: 1; transform: scale(1); }
+}
+
+/* CTA CARD */
+.cta-card {
+  background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,123,150,0.06));
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 4px;
+}
+.cta-label {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px;
+}
+.cta-links { display: flex; flex-direction: column; gap: 7px; }
+.cta-link {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  text-decoration: none;
+  transition: all 0.16s;
+}
+.cta-link:hover { background: rgba(255,255,255,0.08); border-color: rgba(201,168,76,0.25); }
+.cta-link-icon { font-size: 15px; }
+.cta-link-text { font-size: 11px; color: var(--mid); font-weight: 500; }
+.cta-link-text strong { color: var(--cream); display: block; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="hdr">
+    <div class="hdr-av">🌸</div>
+    <div>
+      <div class="hdr-name">Marieta de Lara</div>
+      <div class="hdr-tag">The Glam &amp; Glow Sister · Licensed FC SG</div>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <div class="restart-bar">
+    <button class="restart-btn" onclick="restart()">↺ Start over</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DECISION TREE
+//  Each node: { msg, choices: [{label, next}], cta (optional) }
+//  "cta" nodes show the booking card instead of more choices
+// ─────────────────────────────────────────────
+const TREE = {
+
+  start: {
+    msg: "Hi sis! 🩷 I'm Marieta's assistant. She's a Licensed Financial Consultant here in Singapore — and she helps families, business owners, and professional women make sure everything they've built is actually protected.\n\nWhat brings you here today?",
+    choices: [
+      { label: "I'm a professional woman / EP holder 👩‍💼", next: "ep_woman" },
+      { label: "I have a family in Singapore 👨‍👩‍👧", next: "family" },
+      { label: "I own a business in Singapore 💼", next: "business" },
+      { label: "I need a Will / legacy plan 📜", next: "will" },
+      { label: "Just curious — what does she do? 🌸", next: "about" },
+    ]
+  },
+
+  // ── EP WOMAN ──
+  ep_woman: {
+    msg: "Marieta knows this journey personally — she arrived in Singapore in 2008 on a Trainee Pass and worked her way through every pass stage all the way to Citizen, without an agency.\n\nAs an EP holder, you don't have CPF as a safety net. That means if something happened — illness, retrenchment, anything — there's no government cushion. Most EP women don't realise how exposed they are until it's too late.\n\nWhat's your biggest concern right now?",
+    choices: [
+      { label: "What happens if my EP is cancelled?", next: "ep_cancelled" },
+      { label: "I don't have any coverage in SG yet", next: "no_coverage" },
+      { label: "I want to start saving / investing here", next: "savings" },
+      { label: "Book a free session with Marieta", next: "book_review" },
+    ]
+  },
+
+  ep_cancelled: {
+    msg: "This is one of the most common fears — and one of the least talked about. If your EP is cancelled, you typically have 30 days to resolve your situation. If you don't have personal coverage in place, you lose your income protection the same day your pass is cancelled.\n\nMarieta helps EP holders map exactly what would happen to their financial picture — and puts the right structure in place so cancellation is a disruption, not a disaster.\n\nThe Financial Picture Review is free — no session fee, just 60 minutes and your honesty.",
+    choices: [
+      { label: "I want to book a free review 🩷", next: "book_review" },
+      { label: "What's covered in the review?", next: "what_is_review" },
+      { label: "Go back to start", next: "start" },
+    ]
+  },
+
+  no_coverage: {
+    msg: "You're not alone — this is actually very common among professional women on EP. Most people arrive in Singapore, get busy with work, and keep meaning to sort it out... until something happens.\n\nMarieta's Financial Picture Review is the first step. She maps your full situation — income, gaps, dependants, goals — and shows you exactly what protection looks like for someone in your position.\n\nNo jargon. No pressure. Just clarity.",
+    choices: [
+      { label: "Book the free review 🩷", next: "book_review" },
+      { label: "What does the review cover?", next: "what_is_review" },
+      { label: "Go back", next: "ep_woman" },
+    ]
+  },
+
+  savings: {
+    msg: "Building savings and wealth in Singapore as an EP holder is very possible — but it works differently than back home. No CPF contributions (unless you're PR), different tax treatment, different instruments.\n\nMarieta helps you build a plan that actually makes sense for your SG situation — not a generic template. The Financial Picture Review is the right place to start.",
+    choices: [
+      { label: "Book the free review 🩷", next: "book_review" },
+      { label: "Go back", next: "ep_woman" },
+    ]
+  },
+
+  // ── FAMILY ──
+  family: {
+    msg: "When you have a family in Singapore, the stakes are completely different. It's not just about you anymore — it's about what happens to them if something happens to you.\n\nMarieta specialises in Family Financial Picture sessions — mapping the full picture for EP/PR families who don't have CPF as a safety net.\n\nWhat's the situation for your family?",
+    choices: [
+      { label: "We're on EP / PR — no CPF safety net", next: "family_ep" },
+      { label: "I'm the main income earner", next: "family_main" },
+      { label: "We don't have a will yet", next: "will" },
+      { label: "We need to review what we have", next: "book_family" },
+    ]
+  },
+
+  family_ep: {
+    msg: "EP and PR families are in a uniquely vulnerable position — your entire safety net is yourself. No CPF to fall back on. No government payout if you're critically ill or can't work.\n\nMost families in this situation are one medical emergency away from a financial crisis — and they don't realise it until it happens.\n\nMarieta maps this gap clearly and helps you close it. The Family Financial Picture Review is free. DM her the word **FAMILY** on Instagram to start.",
+    cta: "family"
+  },
+
+  family_main: {
+    msg: "Sis, if you are the one holding everything up — your income, your family's security, their future — you need to know that if something happened to you, they would be okay.\n\nThat's exactly what Marieta maps in a Family Financial Picture session. Not to scare you — to give you the peace of mind that you've actually handled it.\n\nDM Marieta the word **FAMILY** on Instagram and she'll take it from there. 🩷",
+    cta: "family"
+  },
+
+  // ── BUSINESS ──
+  business: {
+    msg: "Business owners in Singapore are Marieta's other core audience — and the gap she sees most often is this: the business is covered, the family isn't.\n\nYou have keyman insurance, maybe. Your company has a plan. But your personal financial picture — income protection, legacy, what your family gets if something happens — that often gets neglected while you're focused on growing the business.\n\nWhat's your situation?",
+    choices: [
+      { label: "I've never mapped my personal coverage", next: "biz_no_personal" },
+      { label: "I want to do estate / legacy planning", next: "will" },
+      { label: "I want a business + personal review", next: "book_legacy" },
+    ]
+  },
+
+  biz_no_personal: {
+    msg: "This is the most common gap Marieta sees with business owners. You've been so focused on protecting and growing the business — which is absolutely right — but the personal side has been sitting in the 'I'll get to it' pile for years.\n\nDM Marieta the word **LEGACY** on Instagram. That's the trigger for her business owner conversation — she'll reach out personally.",
+    cta: "legacy"
+  },
+
+  // ── WILL ──
+  will: {
+    msg: "Marieta is a Certified Will Planner — this is one of her specialisations, especially for EP and PR holders.\n\nHere's what most people don't know: if you die without a will in Singapore, intestacy laws decide who gets what. For foreigners, this can be especially complicated — assets in multiple countries, dependants who aren't citizens, family back home.\n\nA will is the most loving thing you can do for your family. And it doesn't have to be complicated.",
+    choices: [
+      { label: "I'm EP / PR — is a will different for me?", next: "will_ep" },
+      { label: "I have kids — what happens without a will?", next: "will_kids" },
+      { label: "I want to talk to Marieta about this", next: "book_legacy" },
+    ]
+  },
+
+  will_ep: {
+    msg: "Yes — for EP and PR holders, will planning is especially important. Singapore's intestacy laws apply to assets held here, but your home country's laws may apply to assets there. Without a will, your family could be navigating two legal systems under enormous stress.\n\nMarieta helps you get this sorted cleanly. DM her the word **LEGACY** on Instagram — she'll walk you through exactly what you need.",
+    cta: "legacy"
+  },
+
+  will_kids: {
+    msg: "Without a will, a Singapore court decides who cares for your children and manages any assets left to them. This process can take months and cost significantly in legal fees — all while your family is grieving.\n\nWith a will, you choose the guardian. You choose the trustee. You leave a letter your children will read one day.\n\nMarieta can help you set this up. DM her **LEGACY** on Instagram to start the conversation. 🩷",
+    cta: "legacy"
+  },
+
+  // ── ABOUT ──
+  about: {
+    msg: "Marieta de Lara is a Licensed Financial Consultant (MAS-regulated) and Certified Will Planner based in Singapore.\n\nHer story: she arrived in 2008 on a Trainee Pass — no CPF, no safety net, no agency. She navigated every pass stage herself, all the way to Singapore Citizen. She spent nearly a decade as General Manager of a Michelin-starred restaurant. She's also a children's book author and founder of the Felicity Glam Collective community.\n\nShe helps families, business owners, and professional women make sure what they've built in Singapore is actually protected. Her framework: **Protect. Stabilise. Grow. Glow.**\n\nThe Financial Picture Review is free — 60 minutes, no session fee.",
+    choices: [
+      { label: "What is the Financial Picture Review?", next: "what_is_review" },
+      { label: "I want to book one 🩷", next: "book_review" },
+      { label: "I have a specific situation", next: "start" },
+    ]
+  },
+
+  // ── WHAT IS REVIEW ──
+  what_is_review: {
+    msg: "The Financial Picture Review is a free 60-minute session with Marieta. No session fee — just your time and honesty.\n\nIn the session she maps:\n\n• Your current income and protection gaps\n• What your family would have if something happened to you\n• Where you're exposed vs. where you're covered\n• What the next steps look like for your specific situation\n\nNo jargon. No pressure. You leave with clarity on your actual picture — whether you decide to work with her or not.",
+    choices: [
+      { label: "I'm ready to book 🩷", next: "book_review" },
+      { label: "I'm a family on EP / PR", next: "book_family" },
+      { label: "I'm a business owner", next: "book_legacy" },
+    ]
+  },
+
+  // ── BOOKING NODES (CTA cards) ──
+  book_review: {
+    msg: "Amazing, sis. 🩷 The Financial Picture Review is completely free — no session fee, just 60 minutes of your time.\n\nDM Marieta the word **REVIEW** on Instagram, or reach out directly on WhatsApp. She personally responds to every message.",
+    cta: "review"
+  },
+
+  book_family: {
+    msg: "DM Marieta the word **FAMILY** on Instagram — that's her trigger for the Family Financial Picture session. She'll reach out personally to schedule your free 60-minute review. 🩷",
+    cta: "family"
+  },
+
+  book_legacy: {
+    msg: "DM Marieta the word **LEGACY** on Instagram — that's her trigger for the business owner and estate planning conversation. She'll personally follow up. 🩷",
+    cta: "legacy"
+  },
+};
+
+// CTA card definitions
+const CTA_CARDS = {
+  review: {
+    label: "Book Your Free Financial Picture Review",
+    links: [
+      { icon: "📸", href: "https://instagram.com/soymarieta", strong: "DM \"REVIEW\"", text: "Instagram @soymarieta" },
+      { icon: "💬", href: "https://wa.me/6581571708", strong: "WhatsApp Marieta", text: "+65 8157 1708" },
+    ]
+  },
+  family: {
+    label: "Book Your Free Family Financial Picture",
+    links: [
+      { icon: "📸", href: "https://instagram.com/soymarieta", strong: "DM \"FAMILY\"", text: "Instagram @soymarieta" },
+      { icon: "💬", href: "https://wa.me/6581571708", strong: "WhatsApp Marieta", text: "+65 8157 1708" },
+    ]
+  },
+  legacy: {
+    label: "Start the Legacy Conversation",
+    links: [
+      { icon: "📸", href: "https://instagram.com/soymarieta", strong: "DM \"LEGACY\"", text: "Instagram @soymarieta" },
+      { icon: "💬", href: "https://wa.me/6581571708", strong: "WhatsApp Marieta", text: "+65 8157 1708" },
+    ]
+  },
+};
+
+// ─────────────────────────────────────────────
+//  ENGINE
+// ─────────────────────────────────────────────
+const feed = document.getElementById('feed');
+let currentChoices = null;
+
+function scrollBottom() {
+  setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 50);
+}
+
+function showTyping(cb, delay = 800) {
+  const wrap = document.createElement('div');
+  wrap.className = 'typing-wrap';
+  wrap.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'av-sm'; av.textContent = '🌸';
+  const dots = document.createElement('div');
+  dots.className = 'dots';
+  dots.innerHTML = '<div class="d"></div><div class="d"></div><div class="d"></div>';
+  wrap.appendChild(av); wrap.appendChild(dots);
+  feed.appendChild(wrap);
+  scrollBottom();
+  setTimeout(() => {
+    wrap.remove();
+    cb();
+  }, delay);
+}
+
+function addBotMessage(text, cta = null, choices = []) {
+  const row = document.createElement('div');
+  row.className = 'row bot';
+
+  const av = document.createElement('div');
+  av.className = 'av-sm'; av.textContent = '🌸';
+
+  const inner = document.createElement('div');
+  inner.style.display = 'flex'; inner.style.flexDirection = 'column'; inner.style.gap = '8px';
+
+  const bbl = document.createElement('div');
+  bbl.className = 'bbl bot';
+  bbl.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  inner.appendChild(bbl);
+
+  // CTA card
+  if (cta && CTA_CARDS[cta]) {
+    const card = CTA_CARDS[cta];
+    const ctaEl = document.createElement('div');
+    ctaEl.className = 'cta-card';
+    ctaEl.innerHTML = `<div class="cta-label">${card.label}</div><div class="cta-links">${
+      card.links.map(l => `<a class="cta-link" href="${l.href}" target="_blank">
+        <span class="cta-link-icon">${l.icon}</span>
+        <span class="cta-link-text"><strong>${l.strong}</strong>${l.text}</span>
+      </a>`).join('')
+    }</div>`;
+    inner.appendChild(ctaEl);
+  }
+
+  row.appendChild(av); row.appendChild(inner);
+  feed.appendChild(row);
+
+  // Choices
+  if (choices.length > 0) {
+    const chWrap = document.createElement('div');
+    chWrap.className = 'choices';
+    chWrap.id = 'choices';
+    choices.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'ch';
+      btn.textContent = ch.label;
+      btn.onclick = () => pick(ch.label, ch.next, chWrap);
+      chWrap.appendChild(btn);
+    });
+    feed.appendChild(chWrap);
+    currentChoices = chWrap;
+  }
+
+  // After CTA, show restart option softly
+  if (cta) {
+    const soft = document.createElement('div');
+    soft.className = 'choices';
+    const restBtn = document.createElement('button');
+    restBtn.className = 'ch';
+    restBtn.textContent = '← Ask something else';
+    restBtn.onclick = () => { soft.remove(); showNode('start'); };
+    soft.appendChild(restBtn);
+    feed.appendChild(soft);
+  }
+
+  scrollBottom();
+}
+
+function addUserMessage(text) {
+  const row = document.createElement('div');
+  row.className = 'row usr';
+  const bbl = document.createElement('div');
+  bbl.className = 'bbl usr';
+  bbl.textContent = text;
+  row.appendChild(bbl);
+  feed.appendChild(row);
+  scrollBottom();
+}
+
+function disableChoices(wrap) {
+  if (!wrap) return;
+  wrap.querySelectorAll('.ch').forEach(b => b.classList.add('disabled'));
+}
+
+function pick(label, nextKey, choicesWrap) {
+  disableChoices(choicesWrap);
+  addUserMessage(label);
+  const delay = label.length > 30 ? 1000 : 750;
+  showTyping(() => showNode(nextKey), delay);
+}
+
+function showNode(key) {
+  const node = TREE[key];
+  if (!node) return;
+  addBotMessage(node.msg, node.cta || null, node.choices || []);
+}
+
+function restart() {
+  feed.innerHTML = '';
+  currentChoices = null;
+  showTyping(() => showNode('start'), 500);
+}
+
+// ── INIT ──
+showTyping(() => showNode('start'), 600);
+</script>
+</body>
+</html>
